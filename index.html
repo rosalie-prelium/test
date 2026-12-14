@@ -53,6 +53,39 @@ td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
 .rev.ok{border-color:var(--ok)}.rev.ko{border-color:var(--ko)}
 .muted{color:var(--mut);font-size:.88rem}
 label{display:block;margin:8px 0 3px;font-weight:600}
+
+/* --- confort téléphone + ordinateur --- */
+html{-webkit-text-size-adjust:100%}
+body{-webkit-tap-highlight-color:transparent;padding-bottom:env(safe-area-inset-bottom)}
+button{min-height:46px;touch-action:manipulation}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--rouge);outline-offset:2px}
+select,input[type=number]{min-height:46px;width:100%;font-size:1rem}
+.opt{min-height:58px;font-size:1.02rem;align-items:center}
+.opt .letter{background:#eef0ff;border-radius:50%;width:30px;height:30px;min-width:30px;display:inline-flex;align-items:center;justify-content:center;font-size:.9rem}
+.opt.ok .letter{background:var(--ok);color:#fff}.opt.ko .letter{background:var(--ko);color:#fff}.opt.sel .letter{background:var(--bleu);color:#fff}
+.dot{width:36px;height:36px;min-height:36px}
+.top.stick{position:sticky;top:0;background:#fff;z-index:5;margin:-20px -20px 12px;padding:10px 20px;border-bottom:1px solid var(--line);border-radius:10px 10px 0 0}
+.hint{font-size:.8rem;color:var(--mut);text-align:center;margin-top:10px}
+@media (max-width:640px){
+ main{padding:10px}.card{padding:14px;border-radius:8px}
+ header .in{padding:10px 12px}header h1{font-size:1rem}
+ .q{font-size:1.12rem}
+ .top.stick{margin:-14px -14px 10px;padding:8px 14px}
+ .nav{grid-template-columns:1fr 2fr!important;position:sticky;bottom:0;background:#fff;margin:14px -14px -14px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);z-index:5;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ .nav button.p{order:2}
+ #hdr{display:none}
+ .nav button{width:100%}
+ .hint{display:none}
+}
+@media (prefers-color-scheme:dark){
+ :root{--bg:#14161f;--card:#1f2230;--txt:#eef0f6;--mut:#a9afc4;--line:#3a3f55;--ok:#6fd08c;--okbg:#17301f;--ko:#ff8a80;--kobg:#3a1c1c}
+ button{background:#1f2230;color:#c9ceff;border-color:#7a82ff}button.p{background:#4a52ff;color:#fff;border-color:#4a52ff}
+ .opt{background:#262a3b;color:var(--txt)}.opt.sel{background:#2b3170}.theme{background:#2b3170;color:#dfe2ff}
+ .expl{background:#3a3414;color:#fff3c0}.info{background:#232844;color:#dfe2ff}
+ .top.stick{background:var(--card)}.nav{background:var(--card)}
+ .opt .letter{background:#343a56;color:#fff}.dot{color:#ddd}.dot.done{background:#2b3170}
+ select,input[type=number]{background:#262a3b;color:var(--txt);border-color:#555}a{color:#a9b4ff}
+}
 </style>
 </head>
 <body>
@@ -317,7 +350,7 @@ function home(){
   <div class="card">
     <h2>Préparez l'examen civique</h2>
     <p>Simulateur de QCM d'après l'examen civique <b>niveau carte de séjour pluriannuelle (CSP)</b> : <b>40 questions</b> (28 de connaissance + 12 mises en situation), <b>45 minutes</b>, une seule bonne réponse sur 4 propositions. Objectif : <b>80 % de bonnes réponses (32/40)</b>. Les questions et l'ordre des réponses sont mélangés à chaque essai.</p>
-    <p class="info">Les questions de connaissance reprennent la liste officielle publiée par le ministère ; les propositions de réponses ont été rédigées pour l'entraînement (la liste officielle ne les donne pas) puis vérifiées une à une avec les fiches officielles : chaque correction renvoie à sa fiche. Les mises en situation, non publiques, sont inventées. Vérifiez le format, le seuil de réussite et les ressources à jour sur <a href="https://formation-civique.interieur.gouv.fr/" target="_blank" rel="noopener">formation-civique.interieur.gouv.fr</a>.</p>
+    <details><summary style="cursor:pointer;font-weight:600;color:var(--bleu);min-height:36px">À propos des questions et des sources</summary><p class="info">Les questions de connaissance reprennent la liste officielle publiée par le ministère ; les propositions de réponses ont été rédigées pour l'entraînement (la liste officielle ne les donne pas) puis vérifiées une à une avec les fiches officielles : chaque correction renvoie à sa fiche. Les mises en situation, non publiques, sont inventées. Vérifiez le format, le seuil de réussite et les ressources à jour sur <a href="https://formation-civique.interieur.gouv.fr/" target="_blank" rel="noopener">formation-civique.interieur.gouv.fr</a>.</p></details>
   </div>
   <div class="grid">
     <div class="card"><h3>📝 Examen blanc</h3><p class="muted">Conditions réelles : 40 questions, chronomètre de 45 min, correction à la fin.</p><button class="p" onclick="startExam()">Lancer un examen blanc</button></div>
@@ -372,21 +405,22 @@ function render(){
   const q=S.Q[S.i], n=S.Q.length, exam=S.mode==='exam', rev=!exam&&S.revealed[S.i];
   $('#hdr').textContent=exam?'Examen blanc':'Entraînement';
   app.innerHTML=`<div class="card">
-    <div class="top"><b>Question ${S.i+1} / ${n}</b>
-      ${exam?`<span class="timer" id="tm">${fmt(timeLeft())}</span>`:`<button onclick="if(confirm('Quitter l\\'entraînement ?'))home()">Quitter</button>`}</div>
+    <div class="top stick"><b>Question ${S.i+1} / ${n}</b>
+      ${exam?`<button onclick="flag()" aria-label="Marquer à revoir" style="min-height:38px;padding:4px 12px">${q.flag?'⚑ À revoir':'⚐ Revoir'}</button><span class="timer" id="tm">${fmt(timeLeft())}</span>`:`<button onclick="if(confirm('Quitter l\\'entraînement ?'))home()">Quitter</button>`}</div>
     <div class="bar"><i style="width:${(S.i+1)/n*100}%"></i></div><br>
     <span class="theme">${THEMES[q.t]}</span>${q.ms?' <span class="theme" style="background:#fdecd2;color:#8a4b00">Mise en situation (non officielle)</span>':''}
     <div class="q">${esc(q.q)}</div>
     ${q.opts.map((o,k)=>{let c='opt';if(rev){if(o.ok)c+=' ok';else if(q.ans===k)c+=' ko'}else if(q.ans===k)c+=' sel';
       return `<button class="${c}" ${rev?'disabled':''} onclick="pick(${k})"><span class="letter">${L[k]}.</span><span>${esc(o.x)}</span></button>`}).join('')}
     ${rev?`<div class="expl">${q.ans!==null&&q.opts[q.ans].ok?'✅ Bonne réponse. ':'❌ Mauvaise réponse. '}${q.ans!==null&&q.opts[q.ans].ok?'':'La bonne réponse était : <b>'+esc(q.opts.find(o=>o.ok).x)+'</b>. '}${esc(q.e)}${srcHtml(q)}</div>`:''}
+    ${exam?`<details style="margin-top:14px"><summary style="cursor:pointer;font-weight:600;color:var(--bleu);min-height:36px">Aller à une question / questions à revoir</summary><div class="dots">${S.Q.map((x,k)=>`<button class="dot ${x.ans!==null?'done':''} ${k===S.i?'cur':''} ${x.flag?'flag':''}" onclick="go(${k})">${k+1}</button>`).join('')}</div></details>`:''}
     <div class="nav">
       <button onclick="go(${S.i-1})" ${S.i===0?'disabled':''}>← Précédente</button>
-      ${exam?`<button onclick="flag()">${q.flag?'⚑ Retirer le marque-page':'⚐ Marquer à revoir'}</button>`:''}
       ${S.i<n-1?`<button class="p" onclick="go(${S.i+1})" ${(!exam&&q.ans===null)?'disabled':''}>Suivante →</button>`
         :`<button class="p" onclick="confirmEnd()" ${(!exam&&q.ans===null)?'disabled':''}>Terminer</button>`}
     </div>
-    ${exam?`<div class="dots">${S.Q.map((x,k)=>`<button class="dot ${x.ans!==null?'done':''} ${k===S.i?'cur':''} ${x.flag?'flag':''}" onclick="go(${k})">${k+1}</button>`).join('')}</div>`:''}
+    <div class="hint">Clavier : A–D ou 1–4 pour répondre, ← → pour naviguer</div>
+
   </div>`;
 }
 function pick(k){const q=S.Q[S.i];
@@ -425,6 +459,14 @@ function finish(timeout){
     ${q.e?`<div class="muted">${esc(q.e)}</div>`:''}${srcHtml(q)}</div>`}).join('')}</div>`;
   window.scrollTo(0,0);
 }
+document.addEventListener('keydown',e=>{
+  if(!S||/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))return;
+  const q=S.Q[S.i];if(!q||!$('.opt'))return;
+  const k=e.key.toLowerCase(),i='abcd'.indexOf(k)>=0?'abcd'.indexOf(k):'1234'.indexOf(k);
+  if(i>=0&&k.length===1&&i<q.opts.length&&!$('.opt').disabled){pick(i)}
+  else if(e.key==='ArrowRight'||e.key==='Enter'){const b=[...document.querySelectorAll('.nav .p')][0];if(b&&!b.disabled)b.click()}
+  else if(e.key==='ArrowLeft')go(S.i-1);
+});
 window.addEventListener('beforeunload',e=>{if(S&&S.mode==='exam'){e.preventDefault();e.returnValue=''}});
 home();
 </script>
